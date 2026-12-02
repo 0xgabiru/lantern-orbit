@@ -1,7 +1,10 @@
 // embers.js — embers of light: the score. The dimming star sheds them,
 // burst shards spray them, and the ship collects them to feed the combo.
 // Power-ups (MAGNET / SPREAD SHOT / SHIELD) are pickups in the same family.
+// Collecting embers also fills the ember meter: a full meter raises the
+// ship's level and upgrades its shots, so risky grabs pay visibly.
 import { spawnExplosion } from './shards.js';
+import { LEVEL_NAMES } from './arenas.js';
 
 export function spawnEmber(G, x, y, vx, vy, value) {
   G.embers.push({
@@ -59,8 +62,23 @@ export function collectEmber(G, ember) {
   G.comboTimer = 4;
   raiseCombo(G);
   G.score += ember.value * G.multiplier;
+  fillEmberMeter(G, ember.small ? 4 : 8);
   spawnExplosion(G, ember.x, ember.y, '#ffd76a', 3, 8);
   G.audio.playEmberPickup(G.combo);
+}
+
+// A full ember meter raises the ship's level and upgrades its shots.
+export function fillEmberMeter(G, amount) {
+  if (G.level >= 4) { G.emberMeter = 100; return; }
+  G.emberMeter = Math.min(100, (G.emberMeter || 0) + amount);
+  if (G.emberMeter >= 100) {
+    G.level += 1;
+    G.emberMeter = 0;
+    G.levelFlash = 1.5;
+    G.banner = `LEVEL ${G.level} — ${LEVEL_NAMES[G.level - 1]}`;
+    G.bannerTime = 1.8;
+    G.audio.playLevelUp();
+  }
 }
 
 // Combo thresholds: x2 at 5, x3 at 12, x5 at 25 in a row without a hit.

@@ -81,5 +81,13 @@ export function createAudioEngine() {
     },
     playPowerUp() { playTone(660, 0.12, 'triangle', 0.25, 990); playTone(990, 0.2, 'triangle', 0.2, 1320); },
     playDashWhoosh() { playNoiseBurst(0.18, 0.25); },
+    // Level-up fanfare: a rising arpeggio.
+    playLevelUp() {
+      [660, 880, 1100, 1320].forEach((f, i) => {
+        setTimeout(() => playTone(f, 0.16, 'triangle', 0.25), i * 80);
+      });
+    },
+    // Charger warning: two short low blips as it locks on.
+    playTelegraph() { playTone(180, 0.08, 'square', 0.18, 140); playTone(180, 0.08, 'square', 0.18, 140); },
   };
 }

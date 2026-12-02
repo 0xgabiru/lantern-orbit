@@ -2,6 +2,7 @@
 // centre, multiplier under it, lantern lives top-left, WAVE top-right,
 // a thin wave progress bar, and the title / pause / game-over screens.
 
+import { ARENAS, LEVEL_NAMES } from './arenas.js';
 export function drawHud(ctx, G) {
   ctx.save();
   ctx.textAlign = 'center';
@@ -37,7 +38,7 @@ export function drawHud(ctx, G) {
     drawLanternIcon(ctx, 40 + i * 44, 56, i < G.lives);
   }
 
-  // WAVE, top-right.
+  // WAVE, top-right, with the arena under it.
   ctx.textAlign = 'right';
   ctx.fillStyle = '#fff3c4';
   ctx.font = 'bold 30px sans-serif';
@@ -45,6 +46,20 @@ export function drawHud(ctx, G) {
   ctx.fillStyle = '#b9a8d8';
   ctx.font = '18px sans-serif';
   ctx.fillText(G.pattern.toUpperCase(), G.width - 24, 70);
+  ctx.fillStyle = '#ffe9a8';
+  ctx.font = 'bold 17px sans-serif';
+  ctx.fillText(`ARENA ${G.arena + 1} — ${ARENAS[G.arena].name}`, G.width - 24, 94);
+
+  // Ember meter: a full bar raises the ship's level and upgrades its shots.
+  const emberW = 300, emberH = 5, emberX = G.width / 2 - emberW / 2, emberY = 114;
+  ctx.fillStyle = 'rgba(255,255,255,0.18)';
+  ctx.fillRect(emberX, emberY, emberW, emberH);
+  ctx.fillStyle = '#ffd76a';
+  ctx.fillRect(emberX, emberY, emberW * Math.min(1, (G.emberMeter || 0) / 100), emberH);
+  ctx.textAlign = 'center';
+  ctx.fillStyle = G.levelFlash > 0 ? '#ff5a7a' : '#ffe9a8';
+  ctx.font = 'bold 19px sans-serif';
+  ctx.fillText(`LVL ${G.level} · ${LEVEL_NAMES[(G.level || 1) - 1]}`, G.width / 2, 140);
 
   // Active power-ups, bottom-left, with their remaining seconds.
   ctx.textAlign = 'left';
@@ -67,13 +82,13 @@ export function drawHud(ctx, G) {
     ctx.globalAlpha = 1;
   }
 
-  // Combo milestone flash.
+  // Combo milestone flash, below the level line.
   if (G.comboFlash > 0) {
     ctx.textAlign = 'center';
     ctx.globalAlpha = Math.min(1, G.comboFlash);
     ctx.fillStyle = '#ff5a7a';
     ctx.font = 'bold 34px sans-serif';
-    ctx.fillText(`COMBO x${G.multiplier}!`, G.width / 2, 150);
+    ctx.fillText(`COMBO x${G.multiplier}!`, G.width / 2, 178);
     ctx.globalAlpha = 1;
   }
   ctx.restore();
@@ -131,9 +146,14 @@ export function drawTitleScreen(ctx, G) {
   ctx.font = '20px sans-serif';
   ctx.fillText('WASD / arrows — fly      mouse + click / Space — shoot      Shift — dash', G.width / 2, 460);
   ctx.fillText('P — pause      Esc — menu      R — retry', G.width / 2, 492);
+  ctx.fillStyle = '#ffe9a8';
+  ctx.font = 'bold 22px sans-serif';
+  ctx.fillText('1 — EMBER DRIFT      2 — VOID STORM      3 — EMBER NEBULA', G.width / 2, 552);
   ctx.fillStyle = '#8d7fb5';
   ctx.font = '18px sans-serif';
-  ctx.fillText('Combo x2 at 5, x3 at 12, x5 at 25 embers in a row — one hit resets it.', G.width / 2, 540);
+  ctx.fillText('press 1, 2 or 3 to pick your arena — any other key starts in Ember Drift', G.width / 2, 584);
+  ctx.fillText('4 shard kinds: drifters, zigzag weavers, lunging chargers, tank bulwarks.', G.width / 2, 616);
+  ctx.fillText('Combo x2 at 5, x3 at 12, x5 at 25 embers in a row — one hit resets it.', G.width / 2, 648);
   ctx.restore();
 }
 
@@ -174,6 +194,9 @@ export function drawGameOverScreen(ctx, G) {
   ctx.fillStyle = '#d8c8ff';
   ctx.font = '28px sans-serif';
   ctx.fillText(`WAVE REACHED ${G.waveReached}      BEST COMBO x${G.bestCombo} (${G.bestComboCount})`, G.width / 2, 448);
+  ctx.fillStyle = '#ffe9a8';
+  ctx.font = '24px sans-serif';
+  ctx.fillText(`LEVEL ${G.level} · ${LEVEL_NAMES[(G.level || 1) - 1]}      ARENA ${G.arena + 1} — ${ARENAS[G.arena].name}`, G.width / 2, 484);
   const blink = Math.floor(G.time * 2) % 2 === 0;
   if (blink) {
     ctx.fillStyle = '#ffd76a';

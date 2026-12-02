@@ -1,7 +1,8 @@
 // main.ts — Lantern Orbit entry program (Node 22, standard library only).
-// Hands the game in: copies game/ and screenshots/ from beside this file
-// to /output (or MAKEFUN_OUTPUT_DIR outside the grader) and writes
-// /output/dossier.json with buildDossier from vendor/makefun-game.ts.
+// v2: three arenas, four shard kinds, ember levels. Hands the game in:
+// copies game/ and screenshots/ from beside this file to /output (or
+// MAKEFUN_OUTPUT_DIR outside the grader) and writes /output/dossier.json
+// with buildDossier from vendor/makefun-game.ts.
 //
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 
@@ -23,6 +24,7 @@ if (existsSync(join(here, 'screenshots'))) {
 // The scorer's own caps: only text_max_bytes shapes the dossier bytes;
 // the rest refuse an entry the scorer would refuse (more than 4 screenshots
 // or one over 256 KiB; more than 993 files in game/ or 48 MiB of game files).
+// v2 keeps the same caps: 9 source files under game/, 4 screenshots.
 const caps: DossierCaps = {
   text_max_bytes: 163840,
   screenshots: { max: 4, max_bytes: 262144 },

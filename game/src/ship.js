@@ -6,7 +6,7 @@ export function createLanternShip(x, y) {
     vx: 0, vy: 0,
     aimAngle: -Math.PI / 2,
     moveAngle: -Math.PI / 2,
-    radius: 30,
+    radius: 36,
     fireCooldown: 0,
     dashTime: 0,
     dashCooldown: 0,
@@ -72,23 +72,33 @@ export function updateLanternShip(G, dt) {
   }
 }
 
-// Fire one lantern shot (three with SPREAD SHOT) toward the aim angle.
+// Fire lantern shots. The ember level shapes the fire: level 1 shoots one
+// bolt, level 2 fires twin parallel bolts, level 3 a triple spread, and
+// level 4 the triple spread faster. SPREAD SHOT always fires triple.
 export function fireLanternShot(G) {
   const ship = G.ship;
   const spread = G.effects.spread > 0;
-  const angles = spread ? [-0.22, 0, 0.22] : [0];
-  for (const off of angles) {
-    const a = ship.aimAngle + off;
+  const level = G.level || 1;
+  let angles;
+  let offsets = [0];
+  if (spread) { angles = [-0.22, 0, 0.22]; }
+  else if (level >= 3) { angles = [-0.18, 0, 0.18]; }
+  else if (level === 2) { angles = [0, 0]; offsets = [-11, 11]; }
+  else { angles = [0]; }
+  for (let i = 0; i < angles.length; i++) {
+    const a = ship.aimAngle + angles[i];
+    const off = offsets[i] || 0;
+    const px = -Math.sin(a) * off, py = Math.cos(a) * off;
     G.bullets.push({
-      x: ship.x + Math.cos(a) * 44,
-      y: ship.y + Math.sin(a) * 44,
+      x: ship.x + Math.cos(a) * 44 + px,
+      y: ship.y + Math.sin(a) * 44 + py,
       vx: Math.cos(a) * 780 + ship.vx * 0.4,
       vy: Math.sin(a) * 780 + ship.vy * 0.4,
       life: 0.9,
       radius: 6,
     });
   }
-  ship.fireCooldown = spread ? 0.19 : 0.15;
+  ship.fireCooldown = spread ? 0.19 : (level >= 4 ? 0.11 : 0.15);
   ship.vx -= Math.cos(ship.aimAngle) * 14;
   ship.vy -= Math.sin(ship.aimAngle) * 14;
   G.audio.playLanternShot();
@@ -127,6 +137,8 @@ export function drawLanternShip(ctx, G) {
   const blink = ship.invulnerableTime > 0 && Math.floor(t * 14) % 2 === 0;
   ctx.save();
   ctx.translate(ship.x, ship.y);
+  // v2: the ship draws 22% larger, so it reads at thumbnail size.
+  ctx.scale(1.22, 1.22);
   if (blink) ctx.globalAlpha = 0.35;
 
   // Big warm halo so the ship reads at thumbnail size.
@@ -201,7 +213,7 @@ export function drawLanternShip(ctx, G) {
     ctx.setLineDash([12, 8]);
     ctx.lineDashOffset = -t * 40;
     ctx.beginPath();
-    ctx.arc(0, 0, 62, 0, Math.PI * 2);
+    ctx.arc(0, 0, 76, 0, Math.PI * 2);
     ctx.stroke();
     ctx.restore();
   }
@@ -213,7 +225,7 @@ export function drawLanternShip(ctx, G) {
     ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
     ctx.lineWidth = 4;
     ctx.beginPath();
-    ctx.arc(0, 0, 74, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (1 - ship.dashCooldown / 2.5));
+    ctx.arc(0, 0, 90, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * (1 - ship.dashCooldown / 2.5));
     ctx.stroke();
     ctx.restore();
   }
